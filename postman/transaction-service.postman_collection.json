@@ -1,0 +1,41 @@
+{
+  "info": {
+    "name": "Banking - transaction-service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8081" }
+  ],
+  "item": [
+    {
+      "name": "Transfer (success)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/transactions/transfer",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sourceAccountNumber\": \"190326857744\",\n  \"destinationAccountNumber\": \"190387278092\",\n  \"amount\": 1000000,\n  \"description\": \"Tra tien an trua\"\n}",
+          "options": { "raw": { "language": "json" } }
+        }
+      }
+    },
+    {
+      "name": "Transfer (source not found -> 404)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/transactions/transfer",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sourceAccountNumber\": \"190399999999\",\n  \"destinationAccountNumber\": \"190387278092\",\n  \"amount\": 50000\n}",
+          "options": { "raw": { "language": "json" } }
+        }
+      }
+    },
+    {
+      "name": "List transactions",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/transactions" }
+    }
+  ]
+}

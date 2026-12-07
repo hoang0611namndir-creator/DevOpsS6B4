@@ -1,0 +1,65 @@
+services:
+  core-db:
+    image: postgres:16-alpine
+    container_name: core-db
+    environment:
+      POSTGRES_DB: banking_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    # NO "ports:" -> PostgreSQL is not published to the host at all.
+    # Only containers on banking-network can reach it (as core-db:5432).
+    volumes:
+      # Named volume -> data survives "docker compose down" / "up"
+      - pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d banking_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - banking-network
+
+  account-service:
+    build: ./account-service
+    image: account-service:latest
+    container_name: account-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://core-db:5432/banking_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+    ports:
+      - "8080:8080"          # only the API is published
+    depends_on:
+      core-db:
+        condition: service_healthy
+    networks:
+      - banking-network
+
+  transaction-service:
+    build: ./transaction-service
+    image: transaction-service:latest
+    container_name: transaction-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://core-db:5432/banking_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      # Internal call to account-service by its container name (Docker DNS), never localhost/IP
+      ACCOUNT_SERVICE_URL: http://account-service:8080
+    ports:
+      - "8081:8081"
+    depends_on:
+      core-db:
+        condition: service_healthy
+      account-service:
+        condition: service_started
+    networks:
+      - banking-network
+
+networks:
+  banking-network:
+    name: banking-network
+    driver: bridge
+
+volumes:
+  pg-data:
+    name: pg-data            # fixed name, independent of the project folder

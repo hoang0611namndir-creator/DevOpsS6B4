@@ -1,0 +1,36 @@
+{
+  "info": {
+    "name": "Banking - account-service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" }
+  ],
+  "item": [
+    {
+      "name": "Create account",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/accounts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"ownerName\": \"Nguyen Viet Hoang\",\n  \"citizenId\": \"001205012345\",\n  \"accountType\": \"SAVINGS\",\n  \"initialDeposit\": 5000000\n}",
+          "options": { "raw": { "language": "json" } }
+        }
+      }
+    },
+    {
+      "name": "List accounts",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/accounts" }
+    },
+    {
+      "name": "Get account by id",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/accounts/1" }
+    },
+    {
+      "name": "Get account by number",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/accounts/number/190326857744" }
+    }
+  ]
+}
